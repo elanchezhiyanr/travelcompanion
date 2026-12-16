@@ -1,0 +1,50 @@
+name: TravelCompanion
+options:
+  bundleIdPrefix: one.niral
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  TravelCore:
+    path: Packages/TravelCore
+targets:
+  TravelCompanion:
+    type: application
+    platform: iOS
+    sources:
+      - path: TravelCompanion
+    dependencies:
+      - package: TravelCore
+    info:
+      path: TravelCompanion/Info.plist
+      properties:
+        CFBundleDisplayName: Travel Companion
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: one.niral.travelcompanion
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: false
+schemes:
+  TravelCompanion:
+    build:
+      targets:
+        TravelCompanion: all
+    test:
+      targets:
+        - package: TravelCore/TravelCoreTests

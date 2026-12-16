@@ -1,0 +1,27 @@
+{
+    "name": "landing-page",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev --port 3000",
+        "build": "astro build",
+        "start": "astro preview --port 3000",
+        "lint": "astro check",
+        "check-types": "astro check"
+    },
+    "dependencies": {
+        "@astrojs/check": "0.9.9",
+        "@fontsource-variable/fraunces": "^5.2.8",
+        "@fontsource-variable/manrope": "5.3.0",
+        "@hugeicons/core-free-icons": "4.3.5",
+        "@tailwindcss/vite": "4.3.1",
+        "astro": "6.4.8",
+        "morphicons": "1.7.1"
+    },
+    "devDependencies": {
+        "@types/node": "25.7.0",
+        "tailwindcss": "4.3.1",
+        "typescript": "6.0.3"
+    }
+}

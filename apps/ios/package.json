@@ -1,0 +1,10 @@
+{
+    "name": "ios",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+        "generate": "xcodegen generate",
+        "open": "xcodegen generate && open TravelCompanion.xcodeproj",
+        "test": "swift test --package-path Packages/TravelCore"
+    }
+}

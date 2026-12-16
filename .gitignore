@@ -1,0 +1,22 @@
+node_modules
+.astro
+dist
+coverage
+.env
+.env.*
+!.env.example
+.DS_Store
+.turbo
+*.tsbuildinfo
+
+# Swift / Xcode
+.build
+.swiftpm
+DerivedData
+xcuserdata
+*.xcodeproj
+*.xcworkspace
+!*.xcodeproj/project.xcworkspace
+*.ipa
+*.app
+*.dSYM.zip

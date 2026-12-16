@@ -1,0 +1,28 @@
+{
+    "name": "travel-companion",
+    "private": true,
+    "scripts": {
+        "build": "turbo run build",
+        "dev": "turbo run dev",
+        "lint": "turbo run lint",
+        "check-types": "turbo run check-types",
+        "typecheck": "turbo run check-types",
+        "test": "turbo run test",
+        "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css,astro}\"",
+        "ios:generate": "turbo run generate --filter=ios",
+        "ios:open": "bun run --cwd apps/ios open"
+    },
+    "devDependencies": {
+        "prettier": "3.8.4",
+        "prettier-plugin-astro": "^0.14.1",
+        "turbo": "^2.11.13",
+        "typescript": "6.0.3"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "packageManager": "bun@1.3.4",
+    "workspaces": [
+        "apps/*"
+    ]
+}
