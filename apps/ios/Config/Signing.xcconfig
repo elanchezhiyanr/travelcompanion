@@ -1,0 +1,5 @@
+// Signing for device builds. Put your team in Local.xcconfig (not committed):
+//   cp Config/Local.xcconfig.example Config/Local.xcconfig
+CODE_SIGN_STYLE = Automatic
+PRODUCT_BUNDLE_IDENTIFIER = one.niral.travelcompanion
+#include? "Local.xcconfig"

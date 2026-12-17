@@ -1,0 +1,43 @@
+---
+// A Drop Four match mid-game. Fixed layout so builds are stable.
+const columns = 7;
+const rows = 6;
+// cells[column] from the bottom: 0 = coral, 1 = blue
+const discs: number[][] = [[1], [0, 1], [0, 0, 1], [1, 0, 0], [0, 1], [], [1]];
+const coral = "#e34a45";
+const blue = "#2978d1";
+---
+
+<div class="flex items-center justify-between">
+    <p class="text-sm font-semibold">Drop Four</p>
+    <p class="text-ink-soft text-[11px]">Flight series 3 – 2</p>
+</div>
+<div class="mt-4 flex gap-2">
+    <span class="bg-paper-deep inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-semibold">
+        <span class="size-2 rounded-full" style={`background:${coral}`}></span>
+        Priya
+    </span>
+    <span class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px]">
+        <span class="size-2 rounded-full" style={`background:${blue}`}></span>
+        Arjun
+    </span>
+</div>
+<p class="text-ink-soft mt-3 text-center text-[12px] font-semibold">Priya's turn</p>
+<div class="bg-paper-deep mt-3 grid grid-cols-7 gap-1.5 rounded-md p-2">
+    {
+        Array.from({ length: columns }).map((_, column) => (
+            <div class="flex flex-col-reverse gap-1.5">
+                {Array.from({ length: rows }).map((_, row) => {
+                    const owner = discs[column][row];
+                    const fill = owner === undefined ? "#ffffff" : owner === 0 ? coral : blue;
+                    return <span class="block aspect-square rounded-full" style={`background:${fill}`} />;
+                })}
+            </div>
+        ))
+    }
+</div>
+<div class="border-line mt-5 border-t pt-4">
+    <p class="text-ink-soft text-[9px] font-semibold tracking-wide uppercase">You vs Arjun</p>
+    <p class="num mt-1 text-2xl font-bold">14 – 11</p>
+    <p class="text-ink-soft text-[11px]">You've won the last 2</p>
+</div>

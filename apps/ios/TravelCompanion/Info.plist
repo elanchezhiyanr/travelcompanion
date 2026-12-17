@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAppTransportSecurity</key>
@@ -27,8 +27,15 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_tc-play._tcp</string>
+		<string>_tc-play._udp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan the barcode on your boarding pass. Passes are read on your iPhone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Play games with phones next to you, even in airplane mode. Nothing is sent over the internet.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

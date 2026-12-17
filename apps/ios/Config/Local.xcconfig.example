@@ -1,0 +1,6 @@
+// Copy to Local.xcconfig and set your Apple Developer team ID
+// (Xcode > Settings > Accounts, or developer.apple.com > Membership).
+// A free Apple ID works for installing on your own iPhone; the app then needs reinstalling every 7 days.
+DEVELOPMENT_TEAM = ABCDE12345
+// If Xcode says the bundle ID is unavailable for your team, use your own:
+// PRODUCT_BUNDLE_IDENTIFIER = com.yourname.travelcompanion

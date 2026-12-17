@@ -5,6 +5,6 @@
     "scripts": {
         "generate": "xcodegen generate",
         "open": "xcodegen generate && open TravelCompanion.xcodeproj",
-        "test": "swift test --package-path Packages/TravelCore"
+        "test": "swift test --package-path Packages/TravelCore && swift test --package-path Packages/PlayCore"
     }
 }

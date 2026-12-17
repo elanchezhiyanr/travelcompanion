@@ -15,3 +15,8 @@
 - [ ] On a device: add a scanned pass, an imported `.pkpass`, update after a gate change, and check the Lock Screen suggestion near departure (BP-22)
 - [ ] Confirm the host does not log request bodies (PRD WL-5)
 - [ ] App Store privacy label: declare that boarding pass details are sent to sign Wallet passes, not stored or linked to the user (PRD WL-1)
+- [ ] Nearby games on two physical iPhones in airplane mode with Wi-Fi on, then Bluetooth only: open a room, join, play, drop and rejoin (PG-8)
+- [ ] Confirm the Local Network permission prompt and copy on first room (PG-8)
+- [ ] Play each game once on a device, including Tray Hockey with two fingers on one phone (PG-2 to PG-6)
+- [ ] Check the Release archive size and compare with the last build (PG-10)
+- [ ] App Store privacy label: games data stays on the device; nearby play uses the local network only (PG-8)

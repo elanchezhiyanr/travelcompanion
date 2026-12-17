@@ -1,13 +1,14 @@
 # Travel Companion — Product Requirements
 
-Status: Draft v3 · Last updated 2026-12-17
+Status: Draft v4 · Last updated 2026-12-17
 
 ## 1. Summary
 
-Travel Companion is a native iOS app with small, focused tools for travelling abroad. It ships with two:
+Travel Companion is a native iOS app with small, focused tools for travelling abroad. It ships with three:
 
 1. **Expense tracker** — what a trip actually cost in your own currency.
 2. **Boarding passes** — scan or import any airline boarding pass, see everything encoded in its barcode, and show it at the airport at full brightness.
+3. **Games** — thirteen offline games for families and couples on a flight, on one phone or across phones linked without internet.
 
 The expense tracker understands the two ways people pay abroad:
 
@@ -25,6 +26,8 @@ A marketing landing page ships alongside the app.
 3. Split any expense among people and show a minimal set of payments to settle up.
 4. Work fully offline. All data lives on the device.
 5. Add a boarding pass in one scan and show it to airport staff in one tap.
+6. Give a family or couple hours of play on a flight with no internet, and a reason to come back on every trip.
+7. Keep the app download small: no third-party libraries, no bundled media; content is generated or written as compact data.
 
 ### Non-goals (v1)
 
@@ -33,6 +36,7 @@ A marketing landing page ships alongside the app.
 - Receipt scanning, bank/card import, budgets, multi-home-currency reporting.
 - Android, watchOS, or a web app.
 - Live flight status, gate changes or delay alerts (needs a flight-data provider; see §11).
+- Online multiplayer, matchmaking, chat, leaderboards or in-app purchases in games.
 
 ## 3. Users
 
@@ -166,11 +170,56 @@ Boarding passes use the IATA Bar Coded Boarding Pass standard (BCBP, Resolution 
 - WL-5 `POST /v1/wallet/boarding-pass` validates every field (lengths, printable-ASCII barcode, Wallet barcode formats, 3-letter airport codes, ISO dates), then returns `application/vnd.apple.pkpass`. Errors are JSON `{ error, message }`: 400 invalid JSON, 401 unknown app, 413 too large, 415 not JSON, 422 invalid field (with `field`), 429 rate limited (with `Retry-After`), 503 not configured or signing failed. `GET /health` reports whether signing is configured.
 - WL-6 Requests are rate limited per IP. An optional client key header blocks other callers. Credentials are checked for expiry before signing.
 
+### 5.9 Games
+
+Offline games to play together on a flight. Everything runs on the phone; phones link directly without internet.
+
+**Games** (original names and artwork; rules of classic public-domain games)
+
+| Game | Players | What it is |
+| --- | --- | --- |
+| Drop Four | 2 | Four in a row. Variants: classic, pop out, wide board. |
+| Grid of Grids | 2 | Nine noughts-and-crosses boards in one; your square picks their board. Variants: classic, most boards, reverse. |
+| Hex | 2 | Connect your two sides; no draws; swap rule. Boards 7, 11, 13. |
+| Boxed In | 2–4 | Dots and boxes. Variants: 5×5, 7×7, golden boxes. |
+| Code Crack | 1–4 | Guess the hidden colour code. Variants: classic (players set codes for each other), race, hard. |
+| Sea Hunt | 2 | Hidden fleets. Variants: classic, quick, salvo, sonar. |
+| Ludo | 2–4 | Race tokens home. Variants: classic, quick, teams. |
+| Carrom | 2–4 | Flick the striker with physics; singles or doubles. Variants: classic, points. |
+| Letter Rush | 1–8 | Same letter grid for everyone, find words against the clock. Variants: classic, blitz, large. |
+| Know Me | 2–8 | One player answers about themselves, the others guess. Built-in question decks and your own questions. Couples play as a team. |
+| Doodle Guess | 2–8 | One draws a secret word, the others guess. Variants: classic, quick sketch, one line. |
+| Tray Hockey | 2 | Realtime table hockey, both on one phone or one phone each. |
+| Two Halves | 2 | Co-operative: each player sees half the puzzle and they talk it through. Endless, harder puzzles: maze, panel, spot it. |
+
+**How you play**
+
+- GM-1 Modes, per game: one phone passed around (a cover hides the screen between players in games with secrets), one phone flat on the tray table, each on their own phone nearby, or against the phone (easy, medium, hard).
+- GM-2 Nearby play links up to 8 phones over peer-to-peer Wi-Fi and Bluetooth (Apple MultipeerConnectivity). It works in airplane mode with Wi-Fi or Bluetooth on. One phone opens a room with a four-digit code; others join with it. Traffic is encrypted. The host runs the rules and sends each phone only what its player may see (hidden ships, codes, answers and prompts never leave the host). A phone that drops can rejoin the running game.
+- GM-3 Phones with a different game protocol version refuse to link and ask to update.
+
+**Keeps going**
+
+- GM-4 Matches never need to end: Play again starts the next round at once with the next player first and a new board.
+- GM-5 Players are saved as profiles, including people whose phones joined. Every finished match is kept.
+- GM-6 Rivalry: head-to-head wins, losses and draws overall and per game, current streak, and team games cleared together.
+- GM-7 Flight series: matches played during a trip count towards that trip's series.
+- GM-8 Variants open after a number of matches of that game.
+- GM-9 An unfinished game on one phone is saved and offered under Continue.
+- GM-10 Doodle Guess keeps the last drawing with the match.
+
+**Size**
+
+- GM-11 No third-party libraries or bundled media. Word checking uses the iOS dictionary; boards, puzzles and decks are generated from a seed or stored as short text. Release builds are optimised for size and stripped.
+
+Game rules, scoring, computer players and progression live in the `PlayCore` Swift package with tests.
+
 ## 6. Data and calculation rules
 
 - All amounts use `Decimal`, never floating point.
 - Home amounts round to 2 decimal places (half-up) at the expense level. Rates are displayed to 4 decimals but stored unrounded.
 - Calculations are pure functions in the `TravelCore` Swift package and covered by unit tests. The app maps stored models to core inputs and never re-implements the maths in views.
+- Game rules are pure functions in the `PlayCore` Swift package: deterministic from a seed, covered by unit tests.
 - Persistence: SwiftData, on-device only.
 
 ## 7. UX principles
@@ -184,7 +233,7 @@ Boarding passes use the IATA Bar Coded Boarding Pass standard (BCBP, Resolution 
 
 - Built with Astro in `apps/landing-page`.
 - Home page introduces the app and its tools, with a **Features** section and a Features item in the navigation.
-- Each tool has its own page, presented as a mini app: `/features/expense-tracker/` and `/features/boarding-passes/`. Each shows what the tool does, how it works step by step, and an example of its screen.
+- Each tool has its own page, presented as a mini app: `/features/expense-tracker/`, `/features/boarding-passes/` and `/features/games/`. Each shows what the tool does, how it works step by step, and an example of its screen.
 - `/features/` lists all tools.
 - Privacy and contact pages. Contact: support@niral.one.
 
@@ -194,6 +243,7 @@ Boarding passes use the IATA Bar Coded Boarding Pass standard (BCBP, Resolution 
 apps/
   ios/                    Native SwiftUI app (XcodeGen project.yml)
     Packages/TravelCore/  Pure Swift engine (expenses, BCBP decoding, Wallet import) + tests
+    Packages/PlayCore/    Game rules, computer players, progression, nearby message format + tests
     TravelCompanion/      App sources
   landing-page/           Astro marketing site
   api/                    Apple Wallet pass signing service (Bun)
@@ -204,8 +254,9 @@ docs/PRD.md
 
 1. **M1:** trips, participants, card and cash expenses, cash top-ups with FIFO conversion, splitting, balances and settle-up, landing page.
 2. **M1.1 — this release:** boarding passes (§5.8), landing page features section and per-feature pages.
-3. **M2:** CSV export, category totals and charts, trip archive; boarding pass Home Screen widget and Live Activity, boarding reminders.
-4. **M3:** iCloud sync and shared trips; live flight status.
+3. **M1.2:** games (§5.9), Games landing page.
+4. **M2:** CSV export, category totals and charts, trip archive; boarding pass Home Screen widget and Live Activity, boarding reminders.
+5. **M3:** iCloud sync and shared trips; live flight status.
 
 Add to Apple Wallet (WL-1 to WL-6) moved into M1.1 on 2026-12-17.
 
@@ -216,3 +267,4 @@ Add to Apple Wallet (WL-1 to WL-6) moved into M1.1 on 2026-12-17.
 - Live flight status needs a paid flight-data API and a server to hold its key. Which provider, and is a backend acceptable?
 - Where will the Wallet signing service be hosted? It needs HTTPS and the Pass Type ID certificate (see `apps/api/README.md`).
 - Should the signing service move from a client key to App Attest so only genuine copies of the app can sign passes?
+- Games: should a QR code link two phones when Wi-Fi and Bluetooth are both off? (Proposed for later.)

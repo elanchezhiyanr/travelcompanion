@@ -11,21 +11,44 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Release:
+      # Keep the download small: optimise for size, strip symbols and unused code.
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+      SWIFT_COMPILATION_MODE: wholemodule
+      GCC_OPTIMIZATION_LEVEL: s
+      LLVM_LTO: YES_THIN
+      DEAD_CODE_STRIPPING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_SWIFT_SYMBOLS: YES
+      DEPLOYMENT_POSTPROCESSING: YES
+      COPY_PHASE_STRIP: YES
+      ASSETCATALOG_COMPILER_OPTIMIZATION: space
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 packages:
   TravelCore:
     path: Packages/TravelCore
+  PlayCore:
+    path: Packages/PlayCore
 targets:
   TravelCompanion:
     type: application
     platform: iOS
     sources:
       - path: TravelCompanion
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     dependencies:
       - package: TravelCore
+      - package: PlayCore
+      - sdk: MultipeerConnectivity.framework
     info:
       path: TravelCompanion/Info.plist
       properties:
         CFBundleDisplayName: Travel Companion
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
         UISupportedInterfaceOrientations:
@@ -34,13 +57,17 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Scan the barcode on your boarding pass. Passes are read on your iPhone.
+        NSLocalNetworkUsageDescription: Play games with phones next to you, even in airplane mode. Nothing is sent over the internet.
+        NSBonjourServices:
+          - _tc-play._tcp
+          - _tc-play._udp
         WalletSigningURL: $(WALLET_SIGNING_URL)
         WalletClientKey: $(WALLET_CLIENT_KEY)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: one.niral.travelcompanion
+        # Bundle ID and signing team come from Config/Signing.xcconfig and your Config/Local.xcconfig.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
@@ -57,3 +84,4 @@ schemes:
     test:
       targets:
         - package: TravelCore/TravelCoreTests
+        - package: PlayCore/PlayCoreTests

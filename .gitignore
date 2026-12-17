@@ -15,6 +15,7 @@ coverage
 DerivedData
 xcuserdata
 *.xcodeproj
+apps/ios/Config/Local.xcconfig
 *.xcworkspace
 !*.xcodeproj/project.xcworkspace
 *.ipa

@@ -155,3 +155,93 @@
 - Setup: `apps/api` running without credentials, then with them.
 - Steps: `GET /health`; `POST /v1/wallet/boarding-pass` with valid JSON, invalid JSON, wrong content type, 17 KB body, bad airport code, and 21 requests in 10 minutes from one IP.
 - Expected: health shows `not_configured` then `configured`; 503 `not_configured` without credentials; with them 200 `application/vnd.apple.pkpass`, 400, 415, 413, 422 with `field: "origin.code"`, and 429 with `Retry-After`; server logs show method, path, status and time only.
+
+## Games (PRD §5.9)
+
+### TS-034 Play tab and game catalog
+- Setup: fresh install, name set to "Priya" in Settings.
+- Steps: 1. Open Play. 2. Scroll the games. 3. Tap Players.
+- Expected: 13 game cards with name, tagline and player count; no Continue section and no rivalry card yet; Players lists "Priya" marked You, which can't be deleted.
+
+### TS-035 Pass-and-play setup and player limits
+- Steps: 1. Open Boxed In. 2. Choose "One phone, pass it around". 3. Add players until the menu stops offering more. 4. Remove all but you.
+- Expected: at most 4 players, each with a seat colour; with 1 player Start is disabled with a footer asking for 1 more; a new player created from "New player…" appears in Players.
+
+### TS-036 Against the phone
+- Steps: 1. Drop Four, "Against the phone", Hard. 2. Play until the end. 3. Tap Play again.
+- Expected: the computer moves within about a second and blocks an open three; the result card shows the winner; Play again starts with the other player first; history records the match.
+
+### TS-037 Handoff cover in hidden games
+- Setup: Sea Hunt, one phone, Priya and Arjun.
+- Steps: 1. Priya places her fleet and taps Ready.
+- Expected: "Pass to Arjun" covers the screen; nothing of Priya's fleet is visible until Arjun taps "I'm Arjun"; during battle the cover appears before each turn change.
+
+### TS-038 Tray table mode
+- Steps: 1. Tray Hockey, "One phone on the tray table". 2. Both players drag their mallets at the same time.
+- Expected: both mallets move together; the top player's score faces them; a goal adds a point with a haptic; first to 7 shows the result card.
+
+### TS-039 Variant unlocks
+- Setup: no Hex matches played.
+- Steps: 1. Open Hex setup. 2. Play and finish 5 matches. 3. Reopen setup.
+- Expected: 13 × 13 is locked with "Play 5 more to open", then the count goes down after each match; after 5 it can be chosen.
+
+### TS-040 Continue a saved game
+- Steps: 1. Start Ludo on one phone, make a few moves. 2. Leave game (confirm). 3. Force-quit and reopen the app. 4. Tap the game under Continue.
+- Expected: the leave dialog says it's saved; Continue shows Ludo with the player names and time; it resumes at the same position; finishing it removes it from Continue. Starting a new Ludo first asks "Start a new game?".
+
+### TS-041 Rivalry and flight series
+- Setup: a trip whose dates include today; Priya and Arjun have finished 5 competitive matches (Priya won the last 3) and 2 Two Halves runs.
+- Expected: the hub card reads "You vs Arjun" with the score, "You've won the last 3", team games line, and "This trip" counts; the rivalry screen shows per-game rows.
+
+### TS-042 Nearby room and join
+- Setup: two iPhones, both in airplane mode with Wi-Fi on.
+- Steps: 1. Phone A: Drop Four, "Each on their own phone", Open room. 2. Phone B: Play, Join, pick Phone A, enter the code. 3. Phone A: Start. 4. Play a few moves on both.
+- Expected: Local Network permission is asked once; B shows the lobby and "Waiting for … to start"; both open the game; moves appear on the other phone within a moment; a wrong code fails with "Couldn't join. Check the room code and try again."
+
+### TS-043 Nearby secrets stay on the right phone
+- Setup: as TS-042 with Sea Hunt, then Code Crack race, then Doodle Guess.
+- Expected: neither phone can see the other's fleet until ships sink; the race code is hidden on both until the end; only the artist sees the word, the others see blanks with the letter count.
+
+### TS-044 Nearby drop and rejoin
+- Steps: 1. During a nearby Ludo game, turn off Wi-Fi and Bluetooth on the guest for 20 seconds. 2. Turn them back on and join the same room code.
+- Expected: the guest sees the lost-connection message; after rejoining, the game continues at the current position. If the host leaves, guests see that the game ended.
+
+### TS-045 Letter Rush words
+- Steps: 1. Start Letter Rush solo. 2. Drag a real word, a non-word, a two-letter word and a word that isn't on the grid. 3. Let the timer run out.
+- Expected: only the real word is added; the others shake; the game submits automatically at zero and shows the score.
+
+### TS-046 Know Me with your own questions
+- Setup: two players, variant "Our questions".
+- Steps: 1. The spotlight writes a question with 3 options and answers. 2. The other guesses. 3. Next.
+- Expected: empty options are refused; the reveal shows the pick and the guess; couples end with "N of M matched" as a team result.
+
+### TS-047 Doodle Guess on one phone
+- Setup: three players, one phone, Quick sketch.
+- Steps: 1. The artist peeks the word, draws, undo once. 2. Tap who got it. 3. Finish all rounds.
+- Expected: the word hides after 3 seconds and shows only while holding Hold to peek; the timer is 30 seconds; awarding scores both players; the match in history keeps the final drawing.
+
+### TS-048 Carrom shot and fouls
+- Steps: 1. Place the striker over a coin. 2. Shoot and pocket the striker. 3. Pocket the queen and then your own coin next shot.
+- Expected: 1 is refused ("Striker overlaps a coin"); 2 shows the foul, a coin returns to the centre and the turn passes; 3 covers the queen. The shot animates the same on both phones in nearby play; with Reduce Motion it jumps to the end.
+
+### TS-049 Two Halves co-op run
+- Setup: two phones nearby, Guide.
+- Steps: 1. The walker steps into a wall. 2. Reach the exit. 3. Make two more mistakes.
+- Expected: the guide sees the maze, the walker only their path; the wall counts as 1 of 3 mistakes; clearing swaps roles; the third mistake ends the run with "Cleared N puzzles".
+
+### TS-050 Accessibility
+- Setup: VoiceOver on, largest Dynamic Type, dark mode.
+- Steps: play one move each in Drop Four, Hex, Boxed In and Code Crack.
+- Expected: every cell and icon button has a spoken label (for example "Row 3, column 5, empty"); Code Crack pegs are told apart by shape as well as colour; text doesn't clip.
+
+## Device build and Wallet sheet fix
+
+### TS-051 Install on a phone with a local team
+- Setup: `apps/ios/Config/Local.xcconfig` with your team ID; iPhone on iOS 18+ with Developer Mode on.
+- Steps: 1. `xcodegen generate`. 2. Run on the phone. 3. Run `xcodegen generate` again and run again.
+- Expected: no signing error either time; Settings › General › About shows the app version 0.1.0 (1).
+
+### TS-052 Add to Wallet sheet closes
+- Setup: an imported `.pkpass` pass.
+- Steps: 1. Tap Add to Apple Wallet. 2. Tap Cancel in Apple's sheet. 3. Repeat and tap Add.
+- Expected: the sheet closes both times with no freeze or crash; after Add, the button changes to Open in Wallet.

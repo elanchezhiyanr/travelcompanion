@@ -7,7 +7,10 @@ struct TravelCompanionApp: App {
         WindowGroup {
             RootView()
         }
-        .modelContainer(for: [Trip.self, Participant.self, Expense.self, CashTopUpRecord.self, Settlement.self, BoardingPassRecord.self])
+        .modelContainer(for: [
+            Trip.self, Participant.self, Expense.self, CashTopUpRecord.self, Settlement.self, BoardingPassRecord.self,
+            PlayerProfile.self, MatchRecord.self, SavedGame.self
+        ])
     }
 }
 

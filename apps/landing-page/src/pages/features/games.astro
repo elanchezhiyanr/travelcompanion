@@ -1,0 +1,61 @@
+---
+import MiniAppPage from "../../components/MiniAppPage.astro";
+import GamesScreen from "../../components/GamesScreen.astro";
+
+const steps = [
+    {
+        title: "Pick a game",
+        copy: "Choose who's playing and how: one phone passed around, one phone on the tray table, or a phone each."
+    },
+    {
+        title: "Link up in the air",
+        copy: "For a phone each, one opens a room and the others join with a four-digit code. Airplane mode is fine."
+    },
+    {
+        title: "Keep the score going",
+        copy: "Every match counts towards your rivalry and this trip's series. Unfinished games wait for the next flight."
+    }
+];
+
+const games = [
+    { name: "Drop Four", copy: "Line up four before they do.", players: "2" },
+    { name: "Grid of Grids", copy: "Noughts and crosses, nine boards deep.", players: "2" },
+    { name: "Hex", copy: "Connect your two sides of the board.", players: "2" },
+    { name: "Boxed In", copy: "Close the box, take another turn.", players: "2–4" },
+    { name: "Code Crack", copy: "Guess the hidden colour code.", players: "1–4" },
+    { name: "Sea Hunt", copy: "Find their hidden fleet first.", players: "2" },
+    { name: "Ludo", copy: "Race your four tokens home.", players: "2–4" },
+    { name: "Carrom", copy: "Flick the striker, pocket your coins.", players: "2–4" },
+    { name: "Letter Rush", copy: "Find more words before time runs out.", players: "1–8" },
+    { name: "Know Me", copy: "How well do you really know each other.", players: "2–8" },
+    { name: "Doodle Guess", copy: "Draw it, then guess it.", players: "2–8" },
+    { name: "Tray Hockey", copy: "Fast table hockey on a tray table.", players: "2" },
+    { name: "Two Halves", copy: "Each of you sees half. Talk it through.", players: "2" }
+];
+---
+
+<MiniAppPage slug="games" steps={steps}>
+    <GamesScreen slot="screen" />
+
+    <div class="mt-16">
+        <h3 class="font-display text-3xl font-semibold">The games</h3>
+        <p class="text-ink-soft mt-4 max-w-[52ch] leading-relaxed">
+            Most can be played against the phone too. Nothing to download mid-flight: every game is already in the app.
+        </p>
+        <ul
+            class="mt-8 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-3"
+        >
+            {
+                games.map((game) => (
+                    <li class="bg-paper flex items-baseline justify-between gap-4 px-5 py-4">
+                        <span>
+                            <span class="block font-semibold">{game.name}</span>
+                            <span class="text-ink-soft block text-sm">{game.copy}</span>
+                        </span>
+                        <span class="num text-ink-soft shrink-0 text-xs font-semibold">{game.players}</span>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</MiniAppPage>

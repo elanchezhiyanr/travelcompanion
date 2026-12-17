@@ -11,7 +11,13 @@ import {
     UserGroupIcon,
     Atm01Icon,
     CreditCardIcon,
-    Wallet01Icon
+    Wallet01Icon,
+    GameController01Icon,
+    AirplaneModeIcon,
+    SmartPhone01Icon,
+    Award01Icon,
+    PuzzleIcon,
+    Infinity01Icon
 } from "@hugeicons/core-free-icons";
 
 export type Icon = typeof Ticket01Icon;
@@ -101,6 +107,42 @@ export const features: Feature[] = [
                 icon: Pdf01Icon,
                 title: "Connections included",
                 copy: "Multi-flight passes show each leg's seat, date and flight separately."
+            }
+        ]
+    },
+    {
+        slug: "games",
+        name: "Games",
+        href: "/features/games/",
+        icon: GameController01Icon,
+        tagline: "Thirteen games for the long flight.",
+        summary:
+            "Board games, word games, drawing, a quiz about each other and a fast tray-table hockey. Play on one phone or link phones in airplane mode. Every match adds to a rivalry that carries over to the next trip.",
+        highlights: [
+            {
+                icon: AirplaneModeIcon,
+                title: "Made for airplane mode",
+                copy: "Phones link over Wi-Fi or Bluetooth directly. No internet, no account."
+            },
+            {
+                icon: SmartPhone01Icon,
+                title: "One phone or several",
+                copy: "Pass it around, lay it flat on the tray table, or each play on your own phone."
+            },
+            {
+                icon: Award01Icon,
+                title: "A rivalry that keeps going",
+                copy: "Wins, streaks and a series for every trip. Pick up where you left off next time."
+            },
+            {
+                icon: PuzzleIcon,
+                title: "Play together",
+                copy: "Know Me and Two Halves are about teamwork, not beating each other."
+            },
+            {
+                icon: Infinity01Icon,
+                title: "Never the same twice",
+                copy: "New boards every match, and variants that open up the more you play."
             }
         ]
     }

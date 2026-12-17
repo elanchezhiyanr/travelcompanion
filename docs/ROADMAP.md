@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-17 (Wallet)
+Last updated: 2026-12-17 (Games)
 
 The single tracker for what is built, what is left and what comes later. Statuses: Done, Partly, Not done, Owner, Decision, Later.
 
@@ -51,7 +51,25 @@ The single tracker for what is built, what is left and what comes later. Statuse
 | BP-29 | Shared rate-limit store if the service runs on more than one instance | Later | In-memory today |
 | BP-23 | Open `.pkpass` / PDF shared from Mail or Files into the app | Later | Document types + share extension |
 
-## 3. Landing page (PRD §8)
+## 3. Games (PRD §5.9)
+
+| ID | Item | Status | Left to do |
+| --- | --- | --- | --- |
+| PG-1 | PlayCore engine: rules contract, seeded randomness, catalog, wire format | Done | — |
+| PG-2 | Drop Four, Grid of Grids, Hex (with computer players) | Done | Device play check |
+| PG-3 | Boxed In, Code Crack, Sea Hunt | Done | Device play check |
+| PG-4 | Ludo, Carrom (physics, shot replay) | Done | Device play check; Carrom computer shot time on an older iPhone |
+| PG-5 | Letter Rush, Know Me (300 questions, own questions), Doodle Guess (510 prompts, keepsake) | Done | Device play check |
+| PG-6 | Tray Hockey (realtime), Two Halves (endless co-op puzzles) | Done | Two-finger table play and frame rate on device |
+| PG-7 | Modes: one phone with handoff cover, tray table, against the phone | Done | — |
+| PG-8 | Nearby play: rooms with code, encrypted, host-authoritative, redacted snapshots, rejoin; seed kept on the host | Partly | Two-device and airplane-mode test (owner) |
+| PG-9 | Profiles, match history, rivalry, flight series, variant unlocks, Continue | Done | — |
+| PG-10 | Release size settings (`-Osize`, strip, dead code, thin LTO) | Done | Release build is 3.6 MB uncompressed; check App Store size after the first archive |
+| PG-11 | Know Me computer player is random; Doodle Guess has no computer artist | Later | Both games need people (no solo mode), so not user-visible |
+| PG-12 | QR link when Wi-Fi and Bluetooth are both off | Later | PRD §11 open question |
+| PG-13 | Games landing page | Done | — |
+
+## 4. Landing page (PRD §8)
 
 | ID | Item | Status | Left to do |
 | --- | --- | --- | --- |
@@ -61,8 +79,9 @@ The single tracker for what is built, what is left and what comes later. Statuse
 | LP-4 | Expense tracker feature page | Done | — |
 | LP-5 | Boarding passes feature page | Done | — |
 | LP-6 | Real app screenshots and App Store link | Not done | After first TestFlight build |
+| LP-7 | Games feature page and home copy | Done | — |
 
-## 4. Platform
+## 5. Platform
 
 | ID | Item | Status | Left to do |
 | --- | --- | --- | --- |
@@ -70,15 +89,18 @@ The single tracker for what is built, what is left and what comes later. Statuse
 | PL-2 | Final app name and bundle ID | Owner | Working name "Travel Companion", `one.niral.travelcompanion` |
 | PL-3 | iCloud sync and shared trips | Later | M3 |
 
-## 5. PRD sync
+## 6. PRD sync
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | Added §5.9 Games (GM-1 to GM-11), goal 6–7, online multiplayer as a non-goal, PlayCore in §6 and §9, `/features/games/` in §8, milestone M1.2, open question on QR linking. Approved by owner request. |
 | 2026-12-17 | Added Add to Apple Wallet (WL-1 to WL-6) and the `apps/api` signing service; removed Wallet from non-goals; new open questions on hosting and App Attest. Approved by owner request. |
 | 2026-12-17 | Added §5.8 Boarding passes, landing page features pages (§8), milestones M1.1–M3, open questions on flight status and Wallet. Approved by owner request. |
 
 ## Done log
 
+- 2026-12-17 — Device build fixed (Wallet sheet concurrency error), signing via `Config/Local.xcconfig`, version from project.yml; Release app 3.6 MB.
+- 2026-12-17 — Games: 13 offline games, PlayCore engine (86 tests), nearby play, rivalry and history, Games landing page.
 - 2026-12-16 — Expense tracker M1, landing page, TravelCore tests.
 - 2026-12-17 — Add to Apple Wallet with `apps/api` signing service; TravelCore and service tests.
 - 2026-12-17 — Boarding passes (scan, import, decode, present at gate), landing page features pages, AGENTS.md workflow.

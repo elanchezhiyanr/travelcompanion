@@ -156,13 +156,14 @@ private struct AddPassesSheet: UIViewControllerRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(dismiss: dismiss) }
 
-    final class Coordinator: NSObject, PKAddPassesViewControllerDelegate {
+    /// PassKit calls the delegate on the main thread.
+    @MainActor
+    final class Coordinator: NSObject, @preconcurrency PKAddPassesViewControllerDelegate {
         let dismiss: DismissAction
         init(dismiss: DismissAction) { self.dismiss = dismiss }
 
         func addPassesViewControllerDidFinish(_ controller: PKAddPassesViewController) {
-            // PassKit calls this on the main thread.
-            MainActor.assumeIsolated { dismiss() }
+            dismiss()
         }
     }
 }
