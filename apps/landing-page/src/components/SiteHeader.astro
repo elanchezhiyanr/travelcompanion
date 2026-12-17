@@ -1,6 +1,12 @@
 ---
 import MorphIcon from "morphicons/astro";
 import { Airplane01Icon } from "@hugeicons/core-free-icons";
+
+const path = Astro.url.pathname;
+const links = [
+    { href: "/features/", label: "Features", active: path.startsWith("/features") },
+    { href: "/contact/", label: "Contact", active: path.startsWith("/contact") }
+];
 ---
 
 <header class="px-4 pt-5 md:px-6">
@@ -11,10 +17,21 @@ import { Airplane01Icon } from "@hugeicons/core-free-icons";
             </span>
             Travel Companion
         </a>
-        <div class="text-ink-soft flex items-center gap-6 text-sm font-medium">
-            <a class="hover:text-ink hidden transition sm:inline" href="/#how">How it works</a>
-            <a class="hover:text-ink hidden transition sm:inline" href="/#split">Splitting</a>
-            <a class="hover:text-ink transition" href="/contact/">Contact</a>
+        <div class="flex items-center gap-1 text-sm font-medium">
+            {
+                links.map((link) => (
+                    <a
+                        href={link.href}
+                        aria-current={link.active ? "page" : undefined}
+                        class:list={[
+                            "rounded-md px-3 py-2 transition",
+                            link.active ? "bg-paper-deep text-ink" : "text-ink-soft hover:text-ink"
+                        ]}
+                    >
+                        {link.label}
+                    </a>
+                ))
+            }
         </div>
     </nav>
 </header>

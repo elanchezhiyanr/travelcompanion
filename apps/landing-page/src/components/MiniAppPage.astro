@@ -1,0 +1,117 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "./SiteHeader.astro";
+import SiteFooter from "./SiteFooter.astro";
+import PhoneFrame from "./PhoneFrame.astro";
+import MorphIcon from "morphicons/astro";
+import { AppleIcon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { features, featureBySlug } from "../data/features";
+
+type Props = { slug: string; steps: { title: string; copy: string }[] };
+const { slug, steps } = Astro.props;
+const feature = featureBySlug(slug);
+const others = features.filter((item) => item.slug !== slug);
+---
+
+<Layout title={`${feature.name} · Travel Companion`} description={feature.summary}>
+    <SiteHeader />
+    <main id="main">
+        <section class="px-4 pt-10 pb-16 md:px-6 md:pt-14">
+            <div class="mx-auto max-w-6xl">
+                <a href="/features/" class="text-ink-soft hover:text-ink inline-flex items-center gap-1 text-sm font-semibold">
+                    <MorphIcon icon={ArrowLeft01Icon} size={16} reducedMotion="user" />
+                    All features
+                </a>
+                <div class="mt-8 grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+                    <div>
+                        <div class="flex items-center gap-4">
+                            <span class="bg-teal text-paper flex size-16 items-center justify-center rounded-[14px]">
+                                <MorphIcon icon={feature.icon} size={32} reducedMotion="user" />
+                            </span>
+                            <div>
+                                <p class="text-ink-soft text-sm font-semibold">Travel Companion</p>
+                                <p class="text-xl font-semibold">{feature.name}</p>
+                            </div>
+                        </div>
+                        <h1 class="font-display mt-8 max-w-[16ch] text-5xl leading-[1.04] font-semibold tracking-tight md:text-6xl">
+                            {feature.tagline}
+                        </h1>
+                        <p class="text-ink-soft mt-6 max-w-[52ch] text-lg leading-relaxed">{feature.summary}</p>
+                        <span class="bg-ink text-paper mt-8 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold">
+                            <MorphIcon icon={AppleIcon} size={18} reducedMotion="user" />
+                            Coming to iPhone
+                        </span>
+                    </div>
+                    <PhoneFrame label={`Example ${feature.name.toLowerCase()} screen`}>
+                        <slot name="screen" />
+                    </PhoneFrame>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-ink text-paper px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-6xl">
+                <h2 class="font-display text-4xl font-semibold md:text-5xl">How it works</h2>
+                <ol class="mt-12 grid gap-6 md:grid-cols-3">
+                    {
+                        steps.map((step, index) => (
+                            <li class="rounded-md border border-white/15 p-7">
+                                <span class="num text-saffron font-display text-3xl font-semibold">0{index + 1}</span>
+                                <h3 class="mt-4 text-xl font-semibold">{step.title}</h3>
+                                <p class="mt-2 leading-relaxed text-white/75">{step.copy}</p>
+                            </li>
+                        ))
+                    }
+                </ol>
+                <slot name="after-steps" />
+            </div>
+        </section>
+
+        <section class="px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-6xl">
+                <h2 class="font-display text-4xl font-semibold md:text-5xl">What it does</h2>
+                <ul class="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+                    {
+                        feature.highlights.map((item) => (
+                            <li class="flex gap-4">
+                                <span class="bg-teal-wash text-teal flex size-11 shrink-0 items-center justify-center rounded-md">
+                                    <MorphIcon icon={item.icon} size={22} reducedMotion="user" />
+                                </span>
+                                <span>
+                                    <span class="block text-lg font-semibold">{item.title}</span>
+                                    <span class="text-ink-soft mt-1 block leading-relaxed">{item.copy}</span>
+                                </span>
+                            </li>
+                        ))
+                    }
+                </ul>
+                <slot />
+            </div>
+        </section>
+
+        <section class="px-4 pb-20 md:px-6">
+            <div class="border-line mx-auto max-w-6xl border-t pt-12">
+                <p class="text-ink-soft text-sm font-semibold">Also in Travel Companion</p>
+                <div class="mt-5 grid gap-4 md:grid-cols-2">
+                    {
+                        others.map((other) => (
+                            <a href={other.href} class="border-line hover:border-teal group flex items-center gap-4 rounded-md border p-5 transition">
+                                <span class="bg-paper-deep text-teal flex size-12 shrink-0 items-center justify-center rounded-md">
+                                    <MorphIcon icon={other.icon} size={24} reducedMotion="user" />
+                                </span>
+                                <span class="flex-1">
+                                    <span class="block font-semibold">{other.name}</span>
+                                    <span class="text-ink-soft block text-sm">{other.tagline}</span>
+                                </span>
+                                <span class="text-ink-soft group-hover:text-teal transition">
+                                    <MorphIcon icon={ArrowRight01Icon} size={18} reducedMotion="user" />
+                                </span>
+                            </a>
+                        ))
+                    }
+                </div>
+            </div>
+        </section>
+    </main>
+    <SiteFooter />
+</Layout>

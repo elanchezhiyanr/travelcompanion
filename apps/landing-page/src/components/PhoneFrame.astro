@@ -1,0 +1,12 @@
+---
+type Props = { label: string };
+const { label } = Astro.props;
+---
+
+<div class="relative mx-auto w-full max-w-[340px]" role="img" aria-label={label}>
+    <div class="bg-ink rounded-[40px] p-3 shadow-[0_30px_80px_-30px_rgba(22,33,43,0.55)]">
+        <div class="bg-paper overflow-hidden rounded-[30px] px-5 pt-8 pb-6" aria-hidden="true">
+            <slot />
+        </div>
+    </div>
+</div>

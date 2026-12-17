@@ -33,6 +33,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Scan the barcode on your boarding pass. Passes are read on your iPhone and never uploaded.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: one.niral.travelcompanion

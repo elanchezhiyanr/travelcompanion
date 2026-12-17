@@ -1,0 +1,40 @@
+---
+import MorphIcon from "morphicons/astro";
+import { CreditCardIcon, Money03Icon } from "@hugeicons/core-free-icons";
+
+const expenses = [
+    { title: "Som tam & grilled fish", method: "Cash", original: "฿1,200", home: "₹2,917.20", note: "Split 3 ways" },
+    { title: "Hotel, 2 nights", method: "Card", original: "", home: "₹8,450.00", note: "You paid" },
+    { title: "BTS day pass", method: "Cash", original: "฿150", home: "₹364.65", note: "You paid" }
+];
+---
+
+<p class="text-ink-soft text-xs font-semibold">Bangkok, March</p>
+<div class="bg-paper-deep mt-3 rounded-md p-4">
+    <p class="text-ink-soft text-[11px]">Trip total</p>
+    <p class="num font-display text-3xl font-semibold">₹11,731.85</p>
+    <div class="border-line text-ink-soft mt-3 flex justify-between border-t pt-2 text-[11px]">
+        <span>Cash on hand</span><span class="num text-ink font-semibold">฿8,650</span>
+    </div>
+</div>
+<ul class="mt-4 space-y-3">
+    {
+        expenses.map((item) => (
+            <li class="flex items-center gap-3">
+                <span class="bg-teal-wash text-teal flex size-9 shrink-0 items-center justify-center rounded-md">
+                    <MorphIcon icon={item.method === "Card" ? CreditCardIcon : Money03Icon} size={17} reducedMotion="user" />
+                </span>
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[13px] font-semibold">{item.title}</span>
+                    <span class="text-ink-soft block text-[11px]">
+                        {item.method} · {item.note}
+                    </span>
+                </span>
+                <span class="text-right">
+                    <span class="num block text-[13px] font-semibold">{item.home}</span>
+                    {item.original && <span class="num text-ink-soft block text-[11px]">{item.original}</span>}
+                </span>
+            </li>
+        ))
+    }
+</ul>

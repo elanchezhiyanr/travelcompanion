@@ -19,6 +19,8 @@ final class Trip {
     @Relationship(deleteRule: .cascade, inverse: \Expense.trip) var expenses: [Expense] = []
     @Relationship(deleteRule: .cascade, inverse: \CashTopUpRecord.trip) var topUps: [CashTopUpRecord] = []
     @Relationship(deleteRule: .cascade, inverse: \Settlement.trip) var settlements: [Settlement] = []
+    /// Passes stay saved when a trip is deleted; they are only unlinked.
+    @Relationship(deleteRule: .nullify, inverse: \BoardingPassRecord.trip) var boardingPasses: [BoardingPassRecord] = []
 
     init(name: String, homeCurrency: String, localCurrencies: [String], startDate: Date, endDate: Date? = nil) {
         self.id = UUID()

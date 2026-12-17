@@ -1,0 +1,48 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import MorphIcon from "morphicons/astro";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { features } from "../../data/features";
+---
+
+<Layout title="Features · Travel Companion" description="The tools inside Travel Companion: an expense tracker that prices cash at your ATM rate, and a boarding pass scanner.">
+    <SiteHeader />
+    <main id="main" class="px-4 py-16 md:px-6">
+        <div class="mx-auto max-w-6xl">
+            <h1 class="font-display max-w-[18ch] text-5xl leading-tight font-semibold md:text-6xl">
+                One app, a tool for each job.
+            </h1>
+            <p class="text-ink-soft mt-5 max-w-[56ch] text-lg leading-relaxed">
+                Each tool works on its own and shares your trips with the others. Everything stays on your iPhone.
+            </p>
+            <ul class="mt-12 grid gap-6 md:grid-cols-2">
+                {
+                    features.map((feature) => (
+                        <li>
+                            <a
+                                href={feature.href}
+                                class="border-line hover:border-teal group flex h-full flex-col rounded-md border bg-white/50 p-7 transition"
+                            >
+                                <span class="bg-teal text-paper flex size-14 items-center justify-center rounded-[14px]">
+                                    <MorphIcon icon={feature.icon} size={28} reducedMotion="user" />
+                                </span>
+                                <span class="mt-6 text-2xl font-semibold">{feature.name}</span>
+                                <span class="font-display text-teal mt-1 text-lg">{feature.tagline}</span>
+                                <span class="text-ink-soft mt-3 flex-1 leading-relaxed">{feature.summary}</span>
+                                <span class="text-ink mt-6 inline-flex items-center gap-1.5 text-sm font-semibold">
+                                    Open
+                                    <span class="transition group-hover:translate-x-0.5">
+                                        <MorphIcon icon={ArrowRight01Icon} size={16} reducedMotion="user" />
+                                    </span>
+                                </span>
+                            </a>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
+    </main>
+    <SiteFooter />
+</Layout>

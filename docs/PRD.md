@@ -1,10 +1,15 @@
 # Travel Companion — Product Requirements
 
-Status: Draft v1 · Last updated 2026-12-16
+Status: Draft v2 · Last updated 2026-12-17
 
 ## 1. Summary
 
-Travel Companion is a native iOS app for people who travel abroad and want to know what a trip actually cost them in their own currency. The first feature is a **travel expense tracker** that understands the two ways people pay abroad:
+Travel Companion is a native iOS app with small, focused tools for travelling abroad. It ships with two:
+
+1. **Expense tracker** — what a trip actually cost in your own currency.
+2. **Boarding passes** — scan or import any airline boarding pass, see everything encoded in its barcode, and show it at the airport at full brightness.
+
+The expense tracker understands the two ways people pay abroad:
 
 - **Card** — the bank charges the home account directly, so the expense is recorded in the home currency (default **INR**).
 - **Cash** — foreign cash comes from an ATM withdrawal (or a currency exchange). Cash expenses are converted to the home currency at the **effective rate of the withdrawal the cash came from**, fees included.
@@ -19,6 +24,7 @@ A marketing landing page ships alongside the app.
 2. Show the true home-currency cost of every expense, including ATM fees and markup baked into the withdrawal rate.
 3. Split any expense among people and show a minimal set of payments to settle up.
 4. Work fully offline. All data lives on the device.
+5. Add a boarding pass in one scan and show it to airport staff in one tap.
 
 ### Non-goals (v1)
 
@@ -26,6 +32,8 @@ A marketing landing page ships alongside the app.
 - Live market exchange rates. The app uses the rates the traveller actually paid.
 - Receipt scanning, bank/card import, budgets, multi-home-currency reporting.
 - Android, watchOS, or a web app.
+- Live flight status, gate changes or delay alerts (needs a flight-data provider; see §11).
+- Adding passes to Apple Wallet (needs a server-side Pass Type ID signing certificate; see §11).
 
 ## 3. Users
 
@@ -97,6 +105,41 @@ The device owner is always a participant called "Me" (renameable). Other partici
 - FR-25 Trip header shows total trip spend, my share, and cash on hand per currency.
 - FR-26 Expenses are grouped by day, newest first, each showing category, payment method, home cost and original amount.
 
+### 5.8 Boarding passes
+
+Boarding passes use the IATA Bar Coded Boarding Pass standard (BCBP, Resolution 792). Its barcode holds the passenger, booking and per-flight data; it does **not** hold departure times, gate or terminal.
+
+**Adding passes**
+
+- BP-1 Scan with the camera (PDF417, Aztec, QR, Data Matrix, Code 128). The scanner stays open so several passes — a family, or a connection — can be added in one go, with a haptic and a short confirmation per pass.
+- BP-2 Import from a screenshot or photo (Photos picker).
+- BP-3 Import from Files: PDF (first 10 pages scanned), image, or an Apple Wallet `.pkpass`. From a Wallet pass, also read the relevant date as the departure time and any gate, terminal and boarding group fields.
+- BP-4 Paste the barcode text or an image from the clipboard.
+- BP-5 Add passes from the Passes tab, or from a trip so they are linked to it.
+- BP-6 Reject codes that are not BCBP with a clear message. Skip passes already saved (same barcode text) and say so.
+
+**Decoding (TravelCore)**
+
+- BP-7 Decode every BCBP field, mandatory and conditional, for up to 4 legs, tolerating truncated conditional sections:
+  - Passenger: name (last/first/title), passenger type, frequent flyer airline and number, ID/AD indicator.
+  - Booking: PNR, ticket number (airline numeric code + serial), e-ticket flag, issue date, issuing airline, check-in and issuance source, document type.
+  - Flight (per leg): operating and marketing carrier, flight number, from/to airports, date, compartment/class, seat, check-in sequence, passenger status, fast track, international document verification, free baggage allowance.
+  - Baggage tag licence plate numbers; airline private data; security signature presence; BCBP version.
+- BP-8 Resolve the flight date: BCBP stores only the day of the year. Use the issue date when present, else the year that puts the flight closest to when the pass was added.
+- BP-9 Look up airline and airport names offline from a bundled table of major carriers and airports. Unknown codes are shown as codes.
+- BP-10 Flag passes marked for secondary screening (selectee indicator "1", "SSSS") with a badge and an explanation.
+
+**Viewing and presenting**
+
+- BP-11 Passes tab lists Upcoming (soonest first) and Past (latest first) passes as cards: airline and flight, large route codes with city names, date, seat, class, and gate or booking reference.
+- BP-12 Pass detail shows a ticket-style header with the regenerated barcode, a **Show at gate** button, and grouped sections: Security, Flight, Passenger, Booking, Baggage, Your details, Barcode data (including the raw text). Multi-leg passes switch legs with a segmented control.
+- BP-13 Show at gate: full-screen white view with the largest possible barcode, passenger name, flight, date, from/to, seat and booking reference. Screen brightness goes to maximum and auto-lock is paused; both are restored on close or when the app leaves the foreground.
+- BP-14 The barcode is regenerated from the exact original text in its original symbology (Data Matrix is shown as PDF417, which Core Image can generate and gate readers accept).
+- BP-15 Users can add details the barcode does not carry: departure time, boarding time, terminal, gate, boarding group, trip, note. A countdown shows time to departure when a departure time is set.
+- BP-16 Copy PNR, ticket number, frequent flyer number, bag tags and raw data. Share a text summary or the barcode image.
+- BP-17 Delete a pass. Deleting a trip unlinks its passes but keeps them.
+- BP-18 Passes are decoded and stored on the device only. Nothing is uploaded.
+
 ## 6. Data and calculation rules
 
 - All amounts use `Decimal`, never floating point.
@@ -113,16 +156,18 @@ The device owner is always a participant called "Me" (renameable). Other partici
 
 ## 8. Landing page
 
-- Single page plus privacy and contact, built with Astro in `apps/landing-page`.
-- Explains the cash-vs-card idea, splitting, and offline privacy.
-- Contact: support@niral.one.
+- Built with Astro in `apps/landing-page`.
+- Home page introduces the app and its tools, with a **Features** section and a Features item in the navigation.
+- Each tool has its own page, presented as a mini app: `/features/expense-tracker/` and `/features/boarding-passes/`. Each shows what the tool does, how it works step by step, and an example of its screen.
+- `/features/` lists all tools.
+- Privacy and contact pages. Contact: support@niral.one.
 
 ## 9. Repository layout
 
 ```
 apps/
   ios/                    Native SwiftUI app (XcodeGen project.yml)
-    Packages/TravelCore/  Pure Swift calculation engine + tests
+    Packages/TravelCore/  Pure Swift engine (expenses, BCBP decoding, Wallet import) + tests
     TravelCompanion/      App sources
   landing-page/           Astro marketing site
 docs/PRD.md
@@ -130,11 +175,14 @@ docs/PRD.md
 
 ## 10. Milestones
 
-1. **M1 — this release:** trips, participants, card and cash expenses, cash top-ups with FIFO conversion, splitting, balances and settle-up, landing page.
-2. **M2:** CSV export, category totals and charts, trip archive.
-3. **M3:** iCloud sync and shared trips.
+1. **M1:** trips, participants, card and cash expenses, cash top-ups with FIFO conversion, splitting, balances and settle-up, landing page.
+2. **M1.1 — this release:** boarding passes (§5.8), landing page features section and per-feature pages.
+3. **M2:** CSV export, category totals and charts, trip archive; boarding pass Home Screen widget and Live Activity, boarding reminders.
+4. **M3:** iCloud sync and shared trips; live flight status; Add to Apple Wallet.
 
 ## 11. Open questions
 
 - Should cash paid by others ever consume a shared group cash pool? (v1: no.)
 - Should leftover cash at trip end be convertible back to home currency as a "re-exchange" entry? (Proposed for M2.)
+- Live flight status needs a paid flight-data API and a server to hold its key. Which provider, and is a backend acceptable?
+- Add to Apple Wallet needs a Pass Type ID certificate and a signing server. Is that worth running for v1?

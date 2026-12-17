@@ -1,0 +1,104 @@
+---
+import MorphIcon from "morphicons/astro";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { features } from "../data/features";
+import PhoneFrame from "./PhoneFrame.astro";
+import ExpenseScreen from "./ExpenseScreen.astro";
+import PassScreen from "./PassScreen.astro";
+---
+
+<div data-tabs>
+    <div role="tablist" aria-label="Features" class="bg-paper-deep inline-flex gap-1 rounded-md p-1">
+        {
+            features.map((feature, index) => (
+                <button
+                    type="button"
+                    role="tab"
+                    id={`tab-${feature.slug}`}
+                    aria-controls={`panel-${feature.slug}`}
+                    aria-selected={index === 0 ? "true" : "false"}
+                    tabindex={index === 0 ? 0 : -1}
+                    class="text-ink-soft aria-selected:bg-paper aria-selected:text-ink flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition aria-selected:shadow-sm"
+                >
+                    <MorphIcon icon={feature.icon} size={18} reducedMotion="user" />
+                    {feature.name}
+                </button>
+            ))
+        }
+    </div>
+
+    {
+        features.map((feature, index) => (
+            <section
+                role="tabpanel"
+                id={`panel-${feature.slug}`}
+                aria-labelledby={`tab-${feature.slug}`}
+                data-initially-hidden={index === 0 ? undefined : "true"}
+                class="mt-10 grid items-center gap-12 lg:grid-cols-[1fr_0.8fr]"
+            >
+                <div>
+                    <h3 class="font-display max-w-[18ch] text-3xl leading-tight font-semibold md:text-4xl">
+                        {feature.tagline}
+                    </h3>
+                    <p class="text-ink-soft mt-4 max-w-[52ch] text-lg leading-relaxed">{feature.summary}</p>
+                    <ul class="mt-8 grid gap-5 sm:grid-cols-2">
+                        {feature.highlights.slice(0, 4).map((item) => (
+                            <li class="flex gap-3">
+                                <span class="text-teal mt-0.5 inline-flex shrink-0">
+                                    <MorphIcon icon={item.icon} size={20} reducedMotion="user" />
+                                </span>
+                                <span>
+                                    <span class="block font-semibold">{item.title}</span>
+                                    <span class="text-ink-soft block text-sm leading-relaxed">{item.copy}</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    <a
+                        href={feature.href}
+                        class="bg-ink text-paper mt-9 inline-flex items-center gap-2 rounded-md px-5 py-3 text-sm font-semibold"
+                    >
+                        Explore {feature.name.toLowerCase()}
+                        <MorphIcon icon={ArrowRight01Icon} size={16} reducedMotion="user" />
+                    </a>
+                </div>
+                <PhoneFrame label={`Example ${feature.name.toLowerCase()} screen`}>
+                    {feature.slug === "expense-tracker" ? <ExpenseScreen /> : <PassScreen />}
+                </PhoneFrame>
+            </section>
+        ))
+    }
+</div>
+
+<script>
+    // Progressive enhancement: without JavaScript every panel stays visible.
+    for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+        const select = (index: number, focus = false) => {
+            tabs.forEach((tab, i) => {
+                const selected = i === index;
+                tab.setAttribute("aria-selected", String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+                panels[i].hidden = !selected;
+            });
+            if (focus) tabs[index].focus();
+        };
+        panels.forEach((panel) => (panel.hidden = panel.dataset.initiallyHidden === "true"));
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => select(index));
+            tab.addEventListener("keydown", (event) => {
+                const last = tabs.length - 1;
+                const target =
+                    event.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+                    : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+                    : event.key === "Home" ? 0
+                    : event.key === "End" ? last
+                    : null;
+                if (target === null) return;
+                event.preventDefault();
+                select(target, true);
+            });
+        });
+    }
+</script>

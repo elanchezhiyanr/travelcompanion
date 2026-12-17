@@ -5,9 +5,9 @@ import SwiftUI
 struct TravelCompanionApp: App {
     var body: some Scene {
         WindowGroup {
-            TripListView()
+            RootView()
         }
-        .modelContainer(for: [Trip.self, Participant.self, Expense.self, CashTopUpRecord.self, Settlement.self])
+        .modelContainer(for: [Trip.self, Participant.self, Expense.self, CashTopUpRecord.self, Settlement.self, BoardingPassRecord.self])
     }
 }
 

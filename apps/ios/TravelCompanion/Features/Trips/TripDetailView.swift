@@ -9,6 +9,7 @@ struct TripDetailView: View {
         case expenses = "Expenses"
         case cash = "Cash"
         case balances = "Balances"
+        case flights = "Flights"
         var id: String { rawValue }
     }
 
@@ -34,6 +35,7 @@ struct TripDetailView: View {
 
     @State private var section: Section = .expenses
     @State private var sheet: ActiveSheet?
+    @State private var passImport: PassImportMethod?
 
     var body: some View {
         let report = trip.report()
@@ -56,6 +58,8 @@ struct TripDetailView: View {
                 CashSection(trip: trip, report: report) { sheet = .editTopUp($0) }
             case .balances:
                 BalancesSection(trip: trip, report: report) { sheet = .newSettlement($0) }
+            case .flights:
+                TripFlightsSection(trip: trip) { passImport = $0 }
             }
         }
         .listSectionSpacing(.compact)
@@ -70,12 +74,18 @@ struct TripDetailView: View {
                     Button("Expense", systemImage: "cart.badge.plus") { sheet = .newExpense }
                     Button("Cash top-up", systemImage: "banknote") { sheet = .newTopUp }
                     Button("Settlement", systemImage: "arrow.left.arrow.right") { sheet = .newSettlement(nil) }
+                    Menu("Boarding pass", systemImage: "ticket") {
+                        PassImportMenuItems { passImport = $0 }
+                    }
                 } label: {
                     Label("Add", systemImage: "plus")
                 } primaryAction: {
                     sheet = .newExpense
                 }
             }
+        }
+        .passImporter(method: $passImport, trip: trip) { added in
+            if !added.isEmpty { section = .flights }
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {

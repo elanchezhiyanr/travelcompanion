@@ -2,42 +2,27 @@
 import Layout from "../layouts/Layout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import FeatureTabs from "../components/FeatureTabs.astro";
+import PhoneFrame from "../components/PhoneFrame.astro";
+import ExpenseScreen from "../components/ExpenseScreen.astro";
+import PassScreen from "../components/PassScreen.astro";
 import MorphIcon from "morphicons/astro";
-import {
-    AppleIcon,
-    Atm01Icon,
-    CreditCardIcon,
-    Money03Icon,
-    SquareLock02Icon,
-    UserGroupIcon,
-    WifiOff01Icon
-} from "@hugeicons/core-free-icons";
-
-const expenses = [
-    { title: "Som tam & grilled fish", method: "Cash", original: "฿1,200", home: "₹2,917.20", note: "Split 3 ways" },
-    { title: "Hotel, 2 nights", method: "Card", original: "", home: "₹8,450.00", note: "You paid" },
-    { title: "BTS day pass", method: "Cash", original: "฿150", home: "₹364.65", note: "You paid" }
-];
-
-const people = [
-    { name: "You", paid: "₹11,731.85", net: "+₹1,944.80", tone: "text-teal" },
-    { name: "Arun", paid: "₹0.00", net: "−₹972.40", tone: "text-[#b4452f]" },
-    { name: "Meera", paid: "₹0.00", net: "−₹972.40", tone: "text-[#b4452f]" }
-];
+import { AppleIcon, SquareLock02Icon, WifiOff01Icon } from "@hugeicons/core-free-icons";
+import { features } from "../data/features";
 ---
 
 <Layout>
     <SiteHeader />
     <main id="main">
         <section class="px-4 pt-14 pb-20 md:px-6 md:pt-20">
-            <div class="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+            <div class="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1fr_1fr]">
                 <div>
-                    <h1 class="font-display max-w-[14ch] text-5xl leading-[1.02] font-semibold tracking-tight md:text-7xl">
-                        What the trip <em class="text-teal font-medium">really</em> cost.
+                    <h1 class="font-display max-w-[15ch] text-5xl leading-[1.02] font-semibold tracking-tight md:text-7xl">
+                        Trip money and boarding passes, <em class="text-teal font-medium">sorted.</em>
                     </h1>
-                    <p class="text-ink-soft mt-6 max-w-[48ch] text-lg leading-relaxed">
-                        Card spends land in rupees. Cash is priced at the rate you actually paid at the ATM, fees and
-                        all. Split anything with the people you're travelling with, and settle up before the flight home.
+                    <p class="text-ink-soft mt-6 max-w-[50ch] text-lg leading-relaxed">
+                        Travel Companion is a set of small tools on your iPhone, each doing one job properly. Know what
+                        the trip really cost in rupees. Keep every boarding pass ready to show at the gate.
                     </p>
                     <div class="mt-9 flex flex-wrap items-center gap-4">
                         <span
@@ -46,153 +31,59 @@ const people = [
                             <MorphIcon icon={AppleIcon} size={18} reducedMotion="user" />
                             Coming to iPhone
                         </span>
-                        <a href="#how" class="text-ink decoration-line hover:decoration-teal font-semibold underline underline-offset-4 transition">
-                            See how cash is priced
+                        <a
+                            href="#features"
+                            class="text-ink decoration-line hover:decoration-teal font-semibold underline underline-offset-4 transition"
+                        >
+                            See the tools
                         </a>
                     </div>
                 </div>
 
-                <div class="relative mx-auto w-full max-w-[360px]" aria-label="Example trip in the app" role="img">
-                    <div class="bg-ink rounded-[40px] p-3 shadow-[0_30px_80px_-30px_rgba(22,33,43,0.55)]">
-                        <div class="bg-paper overflow-hidden rounded-[30px] px-5 pt-8 pb-6">
-                            <p class="text-ink-soft text-xs font-semibold">Bangkok, March</p>
-                            <div class="bg-paper-deep mt-3 rounded-md p-4">
-                                <p class="text-ink-soft text-[11px]">Trip total</p>
-                                <p class="num font-display text-3xl font-semibold">₹11,731.85</p>
-                                <div class="border-line text-ink-soft mt-3 flex justify-between border-t pt-2 text-[11px]">
-                                    <span>Cash on hand</span><span class="num text-ink font-semibold">฿8,650</span>
-                                </div>
-                            </div>
-                            <ul class="mt-4 space-y-3">
-                                {
-                                    expenses.map((item) => (
-                                        <li class="flex items-center gap-3">
-                                            <span class="bg-teal-wash text-teal flex size-9 shrink-0 items-center justify-center rounded-md">
-                                                <MorphIcon
-                                                    icon={item.method === "Card" ? CreditCardIcon : Money03Icon}
-                                                    size={17}
-                                                    reducedMotion="user"
-                                                />
-                                            </span>
-                                            <span class="min-w-0 flex-1">
-                                                <span class="block truncate text-[13px] font-semibold">{item.title}</span>
-                                                <span class="text-ink-soft block text-[11px]">
-                                                    {item.method} · {item.note}
-                                                </span>
-                                            </span>
-                                            <span class="text-right">
-                                                <span class="num block text-[13px] font-semibold">{item.home}</span>
-                                                {item.original && (
-                                                    <span class="num text-ink-soft block text-[11px]">{item.original}</span>
-                                                )}
-                                            </span>
-                                        </li>
-                                    ))
-                                }
-                            </ul>
-                        </div>
+                <div class="relative grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div class="hidden sm:block sm:translate-y-10">
+                        <PhoneFrame label="Example expense tracker screen"><ExpenseScreen /></PhoneFrame>
                     </div>
+                    <PhoneFrame label="Example boarding pass screen"><PassScreen /></PhoneFrame>
                 </div>
             </div>
         </section>
 
-        <section id="how" class="bg-ink text-paper px-4 py-20 md:px-6">
+        <section id="features" class="scroll-mt-6 px-4 py-20 md:px-6">
             <div class="mx-auto max-w-6xl">
-                <h2 class="font-display max-w-[22ch] text-4xl leading-tight font-semibold md:text-5xl">
-                    Two ways to pay. One honest total.
-                </h2>
-                <div class="mt-12 grid gap-6 md:grid-cols-2">
-                    <article class="rounded-md border border-white/15 p-7">
-                        <MorphIcon icon={CreditCardIcon} size={26} reducedMotion="user" />
-                        <h3 class="mt-5 text-xl font-semibold">Card</h3>
-                        <p class="mt-2 leading-relaxed text-white/75">
-                            Enter what your bank charged, in rupees. That's final, no conversion needed. Keep the bill
-                            amount in baht or yen alongside it if you like.
-                        </p>
-                    </article>
-                    <article class="rounded-md border border-white/15 p-7">
-                        <MorphIcon icon={Atm01Icon} size={26} reducedMotion="user" />
-                        <h3 class="mt-5 text-xl font-semibold">Cash</h3>
-                        <p class="mt-2 leading-relaxed text-white/75">
-                            Log each ATM withdrawal with the total debited from your account. Every cash expense is
-                            priced at the rate of the withdrawal that cash came from, oldest first.
-                        </p>
-                    </article>
+                <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+                    <h2 class="font-display text-4xl font-semibold md:text-5xl">Features</h2>
+                    <a href="/features/" class="text-teal text-sm font-semibold hover:underline">
+                        All {features.length} tools
+                    </a>
                 </div>
-
-                <div class="bg-paper text-ink mt-6 grid gap-0 overflow-hidden rounded-md md:grid-cols-3">
-                    <div class="border-line border-b p-6 md:border-r md:border-b-0">
-                        <p class="text-ink-soft text-xs font-semibold tracking-wide uppercase">Withdrawal</p>
-                        <p class="num mt-2 text-2xl font-semibold">฿10,000</p>
-                        <p class="text-ink-soft num mt-1 text-sm">₹24,310 debited, fee included</p>
-                    </div>
-                    <div class="border-line border-b p-6 md:border-r md:border-b-0">
-                        <p class="text-ink-soft text-xs font-semibold tracking-wide uppercase">Your rate</p>
-                        <p class="num mt-2 text-2xl font-semibold">1 THB = ₹2.4310</p>
-                        <p class="text-ink-soft mt-1 text-sm">Not the market rate. The one you paid.</p>
-                    </div>
-                    <div class="bg-saffron-wash p-6">
-                        <p class="text-ink-soft text-xs font-semibold tracking-wide uppercase">Dinner, cash</p>
-                        <p class="num mt-2 text-2xl font-semibold">฿1,200 → ₹2,917.20</p>
-                        <p class="text-ink-soft mt-1 text-sm">Spans two withdrawals? Each part uses its own rate.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="split" class="px-4 py-20 md:px-6">
-            <div class="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2">
-                <div>
-                    <span class="text-teal inline-flex"><MorphIcon icon={UserGroupIcon} size={28} reducedMotion="user" /></span>
-                    <h2 class="font-display mt-5 max-w-[18ch] text-4xl leading-tight font-semibold md:text-5xl">
-                        Split it, then forget about it.
-                    </h2>
-                    <p class="text-ink-soft mt-5 max-w-[50ch] text-lg leading-relaxed">
-                        Split equally, by exact amounts, by shares, or by percent. Shares always add up to the paisa.
-                        When it's time to settle, you get the fewest payments that square everyone up.
-                    </p>
-                </div>
-                <div class="border-line overflow-hidden rounded-md border bg-white/60">
-                    <div class="border-line text-ink-soft flex justify-between border-b px-5 py-3 text-xs font-semibold">
-                        <span>Balances</span><span>Bangkok, March</span>
-                    </div>
-                    <ul>
-                        {
-                            people.map((person) => (
-                                <li class="border-line flex items-center justify-between border-b px-5 py-4 last:border-b-0">
-                                    <span>
-                                        <span class="block font-semibold">{person.name}</span>
-                                        <span class="num text-ink-soft block text-sm">Paid {person.paid}</span>
-                                    </span>
-                                    <span class={`num font-semibold ${person.tone}`}>{person.net}</span>
-                                </li>
-                            ))
-                        }
-                    </ul>
-                    <div class="bg-teal-wash text-teal-deep px-5 py-4 text-sm font-semibold">
-                        Arun pays you ₹972.40 · Meera pays you ₹972.40
-                    </div>
-                </div>
+                <FeatureTabs />
             </div>
         </section>
 
         <section class="px-4 pb-20 md:px-6">
             <div class="border-line mx-auto grid max-w-6xl gap-8 border-t pt-12 md:grid-cols-2">
                 <div class="flex gap-4">
-                    <span class="text-teal mt-1 inline-flex shrink-0"><MorphIcon icon={WifiOff01Icon} size={24} reducedMotion="user" /></span>
+                    <span class="text-teal mt-1 inline-flex shrink-0"
+                        ><MorphIcon icon={WifiOff01Icon} size={24} reducedMotion="user" /></span
+                    >
                     <div>
                         <h3 class="text-lg font-semibold">Works without signal</h3>
                         <p class="text-ink-soft mt-1 leading-relaxed">
-                            Add expenses in a basement market or at 30,000 feet. Nothing waits on the network.
+                            Add an expense in a basement market or open your boarding pass in airplane mode. Nothing
+                            waits on the network.
                         </p>
                     </div>
                 </div>
                 <div class="flex gap-4">
-                    <span class="text-teal mt-1 inline-flex shrink-0"><MorphIcon icon={SquareLock02Icon} size={24} reducedMotion="user" /></span>
+                    <span class="text-teal mt-1 inline-flex shrink-0"
+                        ><MorphIcon icon={SquareLock02Icon} size={24} reducedMotion="user" /></span
+                    >
                     <div>
                         <h3 class="text-lg font-semibold">Stays on your phone</h3>
                         <p class="text-ink-soft mt-1 leading-relaxed">
-                            No account and no bank connection. Your trips are stored on your iPhone only.
+                            No account and no bank connection. Trips and boarding passes are stored on your iPhone
+                            only.
                         </p>
                     </div>
                 </div>
