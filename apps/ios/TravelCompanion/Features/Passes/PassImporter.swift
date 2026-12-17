@@ -13,6 +13,8 @@ struct ScannedCode: Hashable, Sendable {
     /// Extra details from a Wallet pass, keyed by the pass's field labels.
     var walletFields: [String: String] = [:]
     var walletRelevantDate: Date?
+    /// The signed file, when the code came from a Wallet pass.
+    var walletPassData: Data?
 }
 
 enum PassImportError: LocalizedError {
@@ -33,10 +35,13 @@ struct PassImportResult {
     var added: [BoardingPassRecord] = []
     var duplicates = 0
     var rejected = 0
+    /// Already-saved passes that gained their Wallet file from this import.
+    var walletAttached = 0
 
     var summary: String {
         var parts: [String] = []
         if !added.isEmpty { parts.append(added.count == 1 ? "1 pass added" : "\(added.count) passes added") }
+        if walletAttached > 0 { parts.append(walletAttached == 1 ? "1 saved pass can now go straight to Wallet" : "\(walletAttached) saved passes can now go straight to Wallet") }
         if duplicates > 0 { parts.append(duplicates == 1 ? "1 already saved" : "\(duplicates) already saved") }
         if rejected > 0 { parts.append(rejected == 1 ? "1 code wasn't a boarding pass" : "\(rejected) codes weren't boarding passes") }
         return parts.isEmpty ? "Nothing to add." : parts.joined(separator: " · ")
@@ -83,7 +88,13 @@ enum PassImporter {
         let type = UTType(filenameExtension: url.pathExtension)
         if url.pathExtension.lowercased() == "pkpass" {
             let pass = try PKPassReader.read(data)
-            return [ScannedCode(payload: pass.message, format: pass.format, walletFields: pass.fields, walletRelevantDate: pass.relevantDate)]
+            return [ScannedCode(
+                payload: pass.message,
+                format: pass.format,
+                walletFields: pass.fields,
+                walletRelevantDate: pass.relevantDate,
+                walletPassData: data
+            )]
         }
         if type?.conforms(to: .pdf) == true {
             return try await codes(inPDF: data)
@@ -110,19 +121,24 @@ enum PassImporter {
     @MainActor
     static func save(_ codes: [ScannedCode], source: PassSource, trip: Trip? = nil, in context: ModelContext) -> PassImportResult {
         var result = PassImportResult()
-        let existing = Set(((try? context.fetch(FetchDescriptor<BoardingPassRecord>())) ?? []).map(\.raw))
-        var seen = existing
+        let saved = (try? context.fetch(FetchDescriptor<BoardingPassRecord>())) ?? []
+        var byRaw = Dictionary(saved.map { ($0.raw, $0) }, uniquingKeysWith: { first, _ in first })
 
         for code in codes {
             guard let decoded = try? BCBPParser.parse(code.payload) else {
                 result.rejected += 1
                 continue
             }
-            guard !seen.contains(decoded.raw) else {
-                result.duplicates += 1
+            if let existing = byRaw[decoded.raw] {
+                // Same pass imported again as a Wallet file: keep the signed original so it can go to Wallet as-is.
+                if let walletData = code.walletPassData, existing.originalWalletPass == nil {
+                    existing.originalWalletPass = walletData
+                    result.walletAttached += 1
+                } else {
+                    result.duplicates += 1
+                }
                 continue
             }
-            seen.insert(decoded.raw)
 
             let issueDate = decoded.issueDateRaw.flatMap { BCBPDate.issueDate($0) }
             let flightDate = decoded.legs.first?.flightDate(issueDate: issueDate)
@@ -130,6 +146,7 @@ enum PassImporter {
             applyWalletFields(code, to: record)
             record.trip = trip
             context.insert(record)
+            byRaw[decoded.raw] = record
             result.added.append(record)
         }
         return result
@@ -137,6 +154,7 @@ enum PassImporter {
 
     private static func applyWalletFields(_ code: ScannedCode, to record: BoardingPassRecord) {
         record.departureTime = code.walletRelevantDate
+        record.originalWalletPass = code.walletPassData
         for (label, value) in code.walletFields {
             let key = label.lowercased()
             if key.contains("gate") { record.gate = value }

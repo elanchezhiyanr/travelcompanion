@@ -22,8 +22,13 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan the barcode on your boarding pass. Passes are read on your iPhone and never uploaded.</string>
+	<string>Scan the barcode on your boarding pass. Passes are read on your iPhone.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>
@@ -34,5 +39,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>WalletClientKey</key>
+	<string>$(WALLET_CLIENT_KEY)</string>
+	<key>WalletSigningURL</key>
+	<string>$(WALLET_SIGNING_URL)</string>
 </dict>
 </plist>

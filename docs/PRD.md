@@ -1,6 +1,6 @@
 # Travel Companion — Product Requirements
 
-Status: Draft v2 · Last updated 2026-12-17
+Status: Draft v3 · Last updated 2026-12-17
 
 ## 1. Summary
 
@@ -33,7 +33,6 @@ A marketing landing page ships alongside the app.
 - Receipt scanning, bank/card import, budgets, multi-home-currency reporting.
 - Android, watchOS, or a web app.
 - Live flight status, gate changes or delay alerts (needs a flight-data provider; see §11).
-- Adding passes to Apple Wallet (needs a server-side Pass Type ID signing certificate; see §11).
 
 ## 3. Users
 
@@ -138,7 +137,34 @@ Boarding passes use the IATA Bar Coded Boarding Pass standard (BCBP, Resolution 
 - BP-15 Users can add details the barcode does not carry: departure time, boarding time, terminal, gate, boarding group, trip, note. A countdown shows time to departure when a departure time is set.
 - BP-16 Copy PNR, ticket number, frequent flyer number, bag tags and raw data. Share a text summary or the barcode image.
 - BP-17 Delete a pass. Deleting a trip unlinks its passes but keeps them.
-- BP-18 Passes are decoded and stored on the device only. Nothing is uploaded.
+- BP-18 Passes are decoded and stored on the device only. The single exception is Add to Wallet for a scanned pass (WL-1).
+
+**Add to Apple Wallet**
+
+- WL-1 Pass detail shows Apple's **Add to Apple Wallet** button under Show at gate.
+  - A pass imported from a `.pkpass` file is added unchanged, with no network request.
+  - Any other pass is signed by the Wallet signing service (`apps/api`): the app sends the selected leg's details and the barcode text, and receives a signed `.pkpass`. The service stores nothing and never logs request bodies. The signing key never ships in the app.
+  - Re-importing the `.pkpass` of a pass that was scanned earlier attaches the Wallet file to the saved pass.
+- WL-2 The Wallet pass shows the airline, route, passenger, flight, date, seat, class, gate, terminal, boarding time, group, sequence, booking reference, ticket number and frequent flyer number, plus an SSSS note when selected. Its barcode is the original barcode text in the original format (Data Matrix becomes PDF417, which Wallet supports). Wallet shows it on the Lock Screen near departure when a departure time is set, and greys it out a day after departure.
+- WL-3 Each leg of a multi-leg pass is a separate Wallet pass with a stable serial number, so adding it again replaces the copy in Wallet instead of duplicating it.
+- WL-4 States and edge cases:
+  - Wallet unavailable on the device, or adding passes blocked (Screen Time or device management): the button is hidden, or an alert explains why.
+  - Already in Wallet: **Open in Wallet** replaces the add button. If the gate, times, terminal or group changed since it was added: **Update in Wallet** re-signs it and Wallet replaces it.
+  - Pass removed from Wallet while the app was in the background: the add button returns when the app is next active.
+  - Past flight: confirm before adding.
+  - The user cancels Apple's add sheet: nothing changes, no error.
+  - The barcode text isn't plain ASCII, or there's no flight date: explain and suggest Show at gate.
+  - The build has no signing service configured: only `.pkpass` imports can be added; others explain why.
+  - Offline, timeout, service unreachable: explain, with Try again. Show at gate still works offline.
+  - Rate limited: say when to try again. App version rejected: ask to update. Invalid details: name the field. Service down or misconfigured: try later.
+  - The service returns something that isn't a valid signed pass, or Wallet rejects it: explain, suggest Show at gate.
+  - A tap while a pass is being prepared is ignored; leaving the screen cancels the request.
+  - Deleting a pass in the app leaves its Wallet copy; the delete dialog says so.
+
+**Signing service (`apps/api`)**
+
+- WL-5 `POST /v1/wallet/boarding-pass` validates every field (lengths, printable-ASCII barcode, Wallet barcode formats, 3-letter airport codes, ISO dates), then returns `application/vnd.apple.pkpass`. Errors are JSON `{ error, message }`: 400 invalid JSON, 401 unknown app, 413 too large, 415 not JSON, 422 invalid field (with `field`), 429 rate limited (with `Retry-After`), 503 not configured or signing failed. `GET /health` reports whether signing is configured.
+- WL-6 Requests are rate limited per IP. An optional client key header blocks other callers. Credentials are checked for expiry before signing.
 
 ## 6. Data and calculation rules
 
@@ -170,6 +196,7 @@ apps/
     Packages/TravelCore/  Pure Swift engine (expenses, BCBP decoding, Wallet import) + tests
     TravelCompanion/      App sources
   landing-page/           Astro marketing site
+  api/                    Apple Wallet pass signing service (Bun)
 docs/PRD.md
 ```
 
@@ -178,11 +205,14 @@ docs/PRD.md
 1. **M1:** trips, participants, card and cash expenses, cash top-ups with FIFO conversion, splitting, balances and settle-up, landing page.
 2. **M1.1 — this release:** boarding passes (§5.8), landing page features section and per-feature pages.
 3. **M2:** CSV export, category totals and charts, trip archive; boarding pass Home Screen widget and Live Activity, boarding reminders.
-4. **M3:** iCloud sync and shared trips; live flight status; Add to Apple Wallet.
+4. **M3:** iCloud sync and shared trips; live flight status.
+
+Add to Apple Wallet (WL-1 to WL-6) moved into M1.1 on 2026-12-17.
 
 ## 11. Open questions
 
 - Should cash paid by others ever consume a shared group cash pool? (v1: no.)
 - Should leftover cash at trip end be convertible back to home currency as a "re-exchange" entry? (Proposed for M2.)
 - Live flight status needs a paid flight-data API and a server to hold its key. Which provider, and is a backend acceptable?
-- Add to Apple Wallet needs a Pass Type ID certificate and a signing server. Is that worth running for v1?
+- Where will the Wallet signing service be hosted? It needs HTTPS and the Pass Type ID certificate (see `apps/api/README.md`).
+- Should the signing service move from a client key to App Attest so only genuine copies of the app can sign passes?

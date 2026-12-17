@@ -79,6 +79,8 @@ struct PassDetailView: View {
                     context.delete(record)
                     dismiss()
                 }
+            } message: {
+                Text("A copy you added to Apple Wallet stays in Wallet. Remove it there if you no longer need it.")
             }
             .sensoryFeedback(.success, trigger: copiedLabel)
         } else {
@@ -149,6 +151,8 @@ struct PassDetailView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+
+                WalletSection(record: record, legIndex: min(legIndex, pass.legs.count - 1), legCount: pass.legs.count)
 
                 Text(pass.name.displayName.uppercased())
                     .font(.footnote.weight(.semibold))
@@ -263,6 +267,7 @@ struct PassDetailView: View {
             DetailRow("Airline security signature", pass.securityData == nil ? "None" : "Present")
             DetailRow("Airline data", leg.airlinePrivateData)
             DetailRow("Added from", record.source.title)
+            DetailRow("Wallet file", record.originalWalletPass == nil ? nil : "Original from airline")
             VStack(alignment: .leading, spacing: 6) {
                 Text("Raw data").font(.subheadline).foregroundStyle(.secondary)
                 Text(record.raw)

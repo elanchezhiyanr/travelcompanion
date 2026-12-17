@@ -26,6 +26,9 @@ public struct WalletPassContents: Hashable, Sendable {
     public let format: BarcodeFormat
     public let relevantDate: Date?
     public let organizationName: String?
+    /// Wallet identity of the pass, used to find it in the user's Wallet.
+    public let passTypeIdentifier: String?
+    public let serialNumber: String?
     /// Label → value pairs from the pass's visible fields (gate, boarding time, terminal…).
     public let fields: [String: String]
 }
@@ -74,6 +77,8 @@ public enum PKPassReader {
             format: format,
             relevantDate: relevantDate,
             organizationName: object["organizationName"] as? String,
+            passTypeIdentifier: object["passTypeIdentifier"] as? String,
+            serialNumber: object["serialNumber"] as? String,
             fields: fields
         )
     }

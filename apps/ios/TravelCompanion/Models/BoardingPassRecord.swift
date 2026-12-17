@@ -25,6 +25,15 @@ final class BoardingPassRecord {
 
     var trip: Trip?
 
+    // Apple Wallet
+    /// The signed `.pkpass` this pass was imported from, kept unchanged so it can go straight into Wallet.
+    @Attribute(.externalStorage) var originalWalletPass: Data?
+    /// The last pass signed by the Wallet service, used to find it in Wallet and offer updates.
+    @Attribute(.externalStorage) var signedWalletPass: Data?
+    /// Which leg `signedWalletPass` shows, and the content it was signed with.
+    var signedWalletLeg: Int?
+    var signedWalletContentKey: String?
+
     init(raw: String, format: BarcodeFormat, source: PassSource, flightDate: Date?) {
         self.id = UUID()
         self.raw = raw

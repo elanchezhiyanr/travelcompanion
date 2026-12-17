@@ -10,7 +10,8 @@ import {
     Ticket01Icon,
     UserGroupIcon,
     Atm01Icon,
-    CreditCardIcon
+    CreditCardIcon,
+    Wallet01Icon
 } from "@hugeicons/core-free-icons";
 
 export type Icon = typeof Ticket01Icon;
@@ -64,7 +65,7 @@ export const features: Feature[] = [
         icon: Ticket01Icon,
         tagline: "Every boarding pass, ready at the gate.",
         summary:
-            "Scan a paper or phone boarding pass, or import a screenshot, PDF or Wallet pass. See everything its barcode holds, and show it at full brightness with one tap.",
+            "Scan a paper or phone boarding pass, or import a screenshot, PDF or Wallet pass. See everything its barcode holds, show it at full brightness with one tap, or add it to Apple Wallet.",
         highlights: [
             {
                 icon: Camera01Icon,
@@ -85,6 +86,11 @@ export const features: Feature[] = [
                 icon: Sun03Icon,
                 title: "Show at gate",
                 copy: "A full-screen barcode at maximum brightness that won't let the screen lock."
+            },
+            {
+                icon: Wallet01Icon,
+                title: "Add to Apple Wallet",
+                copy: "Put any scanned pass in Wallet, and update it when the gate or boarding time changes."
             },
             {
                 icon: SecurityCheckIcon,

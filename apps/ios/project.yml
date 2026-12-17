@@ -33,7 +33,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: Scan the barcode on your boarding pass. Passes are read on your iPhone and never uploaded.
+        NSCameraUsageDescription: Scan the barcode on your boarding pass. Passes are read on your iPhone.
+        WalletSigningURL: $(WALLET_SIGNING_URL)
+        WalletClientKey: $(WALLET_CLIENT_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: one.niral.travelcompanion
@@ -41,6 +45,10 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: false
+        # Base URL of the apps/api signing service, e.g. https://wallet.example.com. Empty disables signing;
+        # passes imported from .pkpass files can still be added to Wallet.
+        WALLET_SIGNING_URL: ""
+        WALLET_CLIENT_KEY: ""
 schemes:
   TravelCompanion:
     build:

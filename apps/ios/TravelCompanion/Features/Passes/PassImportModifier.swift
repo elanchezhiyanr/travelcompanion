@@ -120,7 +120,7 @@ private struct PassImportModifier: ViewModifier {
     private func finish(_ codes: [ScannedCode], source: PassSource) {
         guard !codes.isEmpty else { return }
         let result = PassImporter.save(codes, source: source, trip: trip, in: context)
-        if result.added.isEmpty || result.duplicates > 0 || result.rejected > 0 {
+        if result.added.isEmpty || result.duplicates > 0 || result.rejected > 0 || result.walletAttached > 0 {
             message = result.added.isEmpty && result.rejected == codes.count
                 ? PassImportError.notABoardingPass.errorDescription
                 : result.summary

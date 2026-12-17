@@ -81,3 +81,77 @@
 ### TS-017 Mobile layout
 - Steps: 1. Open every page at 375px width.
 - Expected: no horizontal scrolling; the header navigation stays usable; mock screens fit the width.
+
+## Add to Apple Wallet (2026-12-17)
+
+### TS-018 Add a scanned pass
+- Setup: signing service configured; online; an upcoming scanned pass with gate 42B and a departure time.
+- Steps: 1. Open the pass. 2. Tap Add to Apple Wallet. 3. Tap Add in Apple's sheet.
+- Expected: "Preparing your Wallet pass…" with Cancel, then Apple's sheet shows the pass with route, passenger, flight, date, seat, gate and boarding time; after adding, the button becomes Open in Wallet; the Wallet barcode scans to the same text as the app's barcode.
+
+### TS-019 Add an imported Wallet file offline
+- Setup: airplane mode; a pass imported from a `.pkpass` file.
+- Steps: 1. Open the pass. 2. Tap Add to Apple Wallet.
+- Expected: Apple's sheet appears immediately with the airline's original pass; no network request; Barcode data shows "Wallet file: Original from airline".
+
+### TS-020 Re-import attaches the Wallet file
+- Setup: pass A scanned from paper; the same pass as a `.pkpass` file.
+- Steps: 1. Import the `.pkpass`.
+- Expected: alert "1 saved pass can now go straight to Wallet"; no duplicate card; adding to Wallet now works offline.
+
+### TS-021 Already in Wallet
+- Setup: pass added in TS-018.
+- Steps: 1. Leave and reopen the pass. 2. Tap Open in Wallet.
+- Expected: Open in Wallet is shown instead of the add button; Wallet opens on that pass.
+
+### TS-022 Update after a gate change
+- Setup: pass added in TS-018.
+- Steps: 1. Edit details, change gate to 17. 2. Save. 3. Tap Update in Wallet. 4. Confirm in Apple's sheet.
+- Expected: after saving, Update in Wallet and "Gate, times or seat changed…" appear; after updating, Wallet shows gate 17 and there is still only one copy in Wallet.
+
+### TS-023 Removed from Wallet
+- Steps: 1. Delete the pass in the Wallet app. 2. Return to Travel Companion.
+- Expected: Add to Apple Wallet is shown again.
+
+### TS-024 Cancel Apple's sheet
+- Steps: 1. Tap Add to Apple Wallet. 2. Tap Cancel in Apple's sheet.
+- Expected: back to the add button; no alert.
+
+### TS-025 Offline, timeout and unreachable
+- Setup: a scanned pass never added. Run three times: airplane mode; a service that never answers; `WALLET_SIGNING_URL` pointing to a host that doesn't exist.
+- Expected: "You're offline" (mentions Show at gate works offline), "took too long" and "Couldn't reach" alerts respectively, each with Try again; Try again retries.
+
+### TS-026 Service errors
+- Setup: signing service returning, in turn: 401, 422 with field `gate`, 429 with `Retry-After: 42`, 503, 500, 200 with an HTML body.
+- Expected alerts: update the app (no Try again); names `gate` (no Try again); "Try again in 42 seconds"; not available right now; "error 500"; "sent something unexpected". Try again only where retrying can help.
+
+### TS-027 Signing not configured
+- Setup: build with empty `WALLET_SIGNING_URL`.
+- Steps: 1. Tap Add on a scanned pass. 2. Tap Add on an imported `.pkpass` pass.
+- Expected: 1 explains this version can only add passes imported from a Wallet file; 2 works.
+
+### TS-028 Past flight
+- Setup: a pass whose flight was yesterday.
+- Expected: tapping Add asks "This flight has already departed"; Add anyway continues; Wallet shows it as expired.
+
+### TS-029 Multi-leg pass
+- Setup: a two-leg pass.
+- Steps: 1. Add leg 1. 2. Switch to leg 2. 3. Add leg 2.
+- Expected: the caption reads "Adds MAA–DXB" then "Adds DXB–LHR"; Wallet has two passes, one per flight; adding leg 1 again does not duplicate it.
+
+### TS-030 Device can't add passes
+- Setup: Screen Time restriction or a device profile that blocks Wallet.
+- Expected: no add button; no crash.
+
+### TS-031 Double tap and leaving the screen
+- Steps: 1. Tap Add twice quickly. 2. Tap Add, then go back before it finishes.
+- Expected: one request only; leaving cancels it, and no sheet or alert appears later.
+
+### TS-032 Delete keeps the Wallet copy
+- Steps: 1. Delete a pass that's in Wallet.
+- Expected: the dialog says the Wallet copy stays; the pass remains in Wallet.
+
+### TS-033 Signing service contract
+- Setup: `apps/api` running without credentials, then with them.
+- Steps: `GET /health`; `POST /v1/wallet/boarding-pass` with valid JSON, invalid JSON, wrong content type, 17 KB body, bad airport code, and 21 requests in 10 minutes from one IP.
+- Expected: health shows `not_configured` then `configured`; 503 `not_configured` without credentials; with them 200 `application/vnd.apple.pkpass`, 400, 415, 413, 422 with `field: "origin.code"`, and 429 with `Retry-After`; server logs show method, path, status and time only.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-17
+Last updated: 2026-12-17 (Wallet)
 
 The single tracker for what is built, what is left and what comes later. Statuses: Done, Partly, Not done, Owner, Decision, Later.
 
@@ -42,7 +42,13 @@ The single tracker for what is built, what is left and what comes later. Statuse
 | BP-19 | Home Screen widget and Live Activity for the next flight | Later | M2; needs a widget extension target |
 | BP-20 | Boarding reminder notifications | Later | M2 |
 | BP-21 | Live flight status and gate changes | Decision | Needs flight-data provider and backend (PRD §11) |
-| BP-22 | Add to Apple Wallet | Decision | Needs Pass Type ID certificate and signing server (PRD §11) |
+| BP-22 | Add to Apple Wallet (PRD WL-1 to WL-6): `.pkpass` passthrough, signing for scanned passes, all error states | Done | Needs certificate and hosting (BP-24, BP-25) before it works for scanned passes |
+| BP-24 | Pass Type ID certificate and WWDR certificate for the signing service | Owner | Create in Apple Developer account; see `apps/api/README.md` |
+| BP-25 | Host the signing service over HTTPS and set `WALLET_SIGNING_URL` | Owner | Pick a host (PRD §11) |
+| BP-26 | App Attest instead of a shared client key | Later | Stops other apps calling the signing service |
+| BP-27 | Remove the Wallet copy when a pass is deleted | Later | Needs the pass-type-identifiers entitlement |
+| BP-28 | Final Wallet pass icon and logo artwork | Not done | `apps/api/assets` has placeholders |
+| BP-29 | Shared rate-limit store if the service runs on more than one instance | Later | In-memory today |
 | BP-23 | Open `.pkpass` / PDF shared from Mail or Files into the app | Later | Document types + share extension |
 
 ## 3. Landing page (PRD §8)
@@ -68,9 +74,11 @@ The single tracker for what is built, what is left and what comes later. Statuse
 
 | Date | Change |
 | --- | --- |
+| 2026-12-17 | Added Add to Apple Wallet (WL-1 to WL-6) and the `apps/api` signing service; removed Wallet from non-goals; new open questions on hosting and App Attest. Approved by owner request. |
 | 2026-12-17 | Added §5.8 Boarding passes, landing page features pages (§8), milestones M1.1–M3, open questions on flight status and Wallet. Approved by owner request. |
 
 ## Done log
 
 - 2026-12-16 — Expense tracker M1, landing page, TravelCore tests.
+- 2026-12-17 — Add to Apple Wallet with `apps/api` signing service; TravelCore and service tests.
 - 2026-12-17 — Boarding passes (scan, import, decode, present at gate), landing page features pages, AGENTS.md workflow.

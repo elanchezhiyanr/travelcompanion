@@ -7,6 +7,7 @@ Native iOS travel app — an expense tracker that prices cash at your ATM rate, 
 | `apps/ios` | SwiftUI app (iOS 18+, SwiftData). Xcode project is generated from `project.yml` with XcodeGen. |
 | `apps/ios/Packages/TravelCore` | Pure Swift engine: FIFO cash conversion, splits, balances, settle-up, IATA boarding pass (BCBP) decoding, Wallet pass import. Unit tested. |
 | `apps/landing-page` | Astro + Tailwind marketing site, with a page per feature under `/features/`. |
+| `apps/api` | Bun service that signs Apple Wallet boarding passes. Stateless. See its README for certificates. |
 | `docs/PRD.md` | Product requirements. |
 | `docs/ROADMAP.md` | What's done, left and later. |
 | `docs/test-scenarios.md` | End-to-end scenarios for testing. |
